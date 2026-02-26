@@ -1,0 +1,29 @@
+- hosts: docker_node
+  become: yes
+
+  tasks:
+
+    - name: Copy project files to Docker node
+      copy:
+        src: ../movie-service
+        dest: /tmp/cloudflix
+
+    - name: Remove old container
+      docker_container:
+        name: movie-service
+        state: absent
+
+    - name: Build Docker image
+      docker_image:
+        build:
+          path: /tmp/cloudflix
+        name: movie-service
+        tag: latest
+
+    - name: Run container
+      docker_container:
+        name: movie-service
+        image: movie-service:latest
+        state: started
+        ports:
+          - "3001:5000"
