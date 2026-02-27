@@ -1,4 +1,4 @@
-- hosts: docker_node
+- hosts: webserver
   become: yes
 
   tasks:
@@ -12,13 +12,13 @@
       docker_container:
         name: movie-service
         state: absent
-
     - name: Build Docker image
       docker_image:
-        build:
-          path: /tmp/cloudflix
         name: movie-service
         tag: latest
+        source: build
+        build:
+           path: /tmp/cloudflix/movie-service
 
     - name: Run container
       docker_container:
